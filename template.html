@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sinans LoL-Mastery</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday, a player's trophy cabinet: proud but exact
+   IDEA the League client's own mastery screen, hextech gold on night blue
+   PICTURE top 12 champions as gold bars with their portraits, beside the level spread
+   COLOUR night #010a13 / panel #0a1428, gold #c8aa6e, hextech teal #0ac8b9 for progress
+   TYPE Cinzel (client headline lettering) + Barlow
+   LAYOUT laptop: stats band, then bars | level spread, then full table; phone: stacked */
+:root{color-scheme:dark;--bg:#010a13;--panel:#0a1428;--line:#1e2d3d;--ink:#f0e6d2;--dim:#a09b8c;--gold:#c8aa6e;--gold2:#785a28;--teal:#0ac8b9}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2{font-family:Cinzel,Georgia,serif;color:var(--gold);letter-spacing:-.01em;line-height:1.08;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,5vw,50px)}
+h2{font-size:clamp(22px,2.6vw,28px);margin-bottom:14px}
+.top{background:linear-gradient(180deg,#0a1428 0%,var(--bg) 100%);border-bottom:1px solid var(--gold2)}
+.sub{color:var(--dim);margin:8px 0 0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(10em,1fr));gap:12px;margin-top:24px}
+.stat{border:1px solid var(--gold2);background:color-mix(in srgb,var(--panel) 80%,transparent);padding:12px 16px}
+.stat b{display:block;font:700 clamp(24px,3vw,32px)/1.1 Cinzel,Georgia,serif;color:var(--ink);white-space:nowrap}
+.stat span{color:var(--dim);font-size:14px}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.lead{font-size:17px;color:var(--ink);margin:0 0 18px;max-width:70ch}
+.bars{display:grid;gap:6px}
+.bar{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center}
+.bar img,.ph{width:40px;height:40px;border:1px solid var(--gold);display:block}
+.ph{background:var(--line)}
+.track{position:relative;height:40px;background:var(--panel);border:1px solid var(--line)}
+.fill{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,var(--gold2),var(--gold));transform-origin:left;animation:grow .8s ease-out both}
+.track em{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-style:normal;font-weight:600;color:#010a13;white-space:nowrap}
+.track em.out{color:var(--ink)}
+.bar .v{font-variant-numeric:tabular-nums;white-space:nowrap;text-align:right;min-width:5.5em}
+.bar .v small{display:block;color:var(--dim);font-size:13px}
+@keyframes grow{from{transform:scaleX(0)}}
+@media(prefers-reduced-motion:reduce){.fill{animation:none}}
+.panel{background:var(--panel);border:1px solid var(--line);padding:18px}
+.lv{display:grid;gap:8px}
+.lvr{display:grid;grid-template-columns:5.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;font-size:15px}
+.lvr .t{height:22px;background:var(--bg)}
+.lvr .t i{display:block;height:100%;background:var(--teal)}
+.lvr b{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--dim);font-size:14px;margin:14px 0 0}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:14px;align-items:center}
+.ctl input,.ctl select{font:16px Barlow,sans-serif;color:var(--ink);background:var(--panel);border:1px solid var(--gold2);padding:10px 12px;min-height:44px}
+.ctl input{flex:1 1 220px}
+.ctl label{display:flex;gap:8px;align-items:center;min-height:44px;color:var(--dim)}
+.ctl input[type=checkbox]{flex:none;width:20px;height:20px;min-height:0;accent-color:var(--gold)}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.count{color:var(--dim);font-size:14px;margin-left:auto}
+.scroll{overflow-x:auto;border:1px solid var(--line)}
+table{border-collapse:collapse;width:100%;min-width:760px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}
+th{background:var(--panel);color:var(--gold);font-weight:600;font-size:14px;white-space:nowrap}
+th button{all:unset;cursor:pointer;display:inline-flex;gap:4px;min-height:32px;align-items:center}
+th button:focus-visible{outline:2px solid var(--teal)}
+th[aria-sort] button::after{content:"▾";font-size:12px}
+th[aria-sort=ascending] button::after{content:"▴"}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ch{display:flex;gap:10px;align-items:center}
+.ch img,.ch .ph{width:40px;height:40px;border:1px solid var(--gold2);flex:none}
+.ch b{display:block;font-weight:600}
+.ch small{color:var(--dim);font-size:13px}
+.lvl{display:inline-block;min-width:2.2em;text-align:center;border:1px solid var(--gold);padding:1px 6px;font-weight:600;color:var(--gold)}
+.lvl.hi{background:var(--gold);color:#010a13}
+.pg{min-width:150px}
+.pg .t{height:8px;background:var(--bg);border:1px solid var(--line)}
+.pg .t i{display:block;height:100%;background:var(--teal)}
+.pg small{color:var(--dim);font-size:13px;white-space:nowrap}
+.gr{display:inline-block;border:1px solid var(--teal);color:var(--teal);font-size:13px;padding:0 5px;margin:1px 2px 1px 0}
+tr.zero td{opacity:.45}
+tbody tr:hover td{background:color-mix(in srgb,var(--panel) 60%,transparent)}
+.empty{padding:24px;color:var(--dim)}
+footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
+@media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.bar img,.bar .ph{width:32px;height:32px}.track{height:32px}table{font-size:14px}.count{margin-left:0}}
+</style>
+</head>
+<body>
+<header class="band top"><div class="wrap">
+<h1 id="title">Sinans Champion-Mastery</h1>
+<p class="sub" id="sub">Daten werden geladen …</p>
+<div class="stats" id="stats"></div>
+</div></header>
+
+<section class="band"><div class="wrap grid">
+<div>
+<h2>Die Top 12</h2>
+<p class="lead" id="lead"></p>
+<div class="bars" id="bars"></div>
+</div>
+<div class="panel">
+<h2>Champions nach Level</h2>
+<div class="lv" id="lv"></div>
+<p class="note" id="lvnote"></p>
+</div>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+<h2>Alle Champions</h2>
+<div class="ctl">
+<input id="q" type="search" placeholder="Champion suchen …" aria-label="Champion suchen">
+<select id="role" aria-label="Rolle filtern"><option value="">Alle Rollen</option></select>
+<label><input id="played" type="checkbox"> nur gespielte</label>
+<span class="count" id="count"></span>
+</div>
+<div class="scroll"><table>
+<thead><tr>
+<th class="num" data-k="rank"><button>#</button></th>
+<th data-k="n"><button>Champion</button></th>
+<th data-k="r"><button>Rolle</button></th>
+<th class="num" data-k="l"><button>Level</button></th>
+<th class="num" data-k="p"><button>Punkte</button></th>
+<th data-k="prog"><button>Zum nächsten Level</button></th>
+<th data-k="g"><button>Noten</button></th>
+<th class="num" data-k="lp"><button>Zuletzt gespielt</button></th>
+</tr></thead>
+<tbody id="tb"></tbody>
+</table></div>
+</div></section>
+
+<footer class="band"><div class="wrap" id="foot"></div></footer>
+
+<script>
+{
+const D = /*DATA*/null;
+const fmt = n => n.toLocaleString('de-DE');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RO = {Fighter:'Kämpfer',Tank:'Tank',Mage:'Magier',Assassin:'Assassine',Marksman:'Schütze',Support:'Supporter'};
+const rows = D.rows;
+const played = rows.filter(r => r.p > 0).sort((a,b) => b.p - a.p);
+played.forEach((r,i) => r.rank = i + 1);
+rows.forEach(r => { if (!r.rank) r.rank = 999; r.prog = r.l === 0 ? -1 : r.u > 0 ? r.s / (r.s + r.u) : 1; });
+const known = rows.filter(r => r.img);
+const total = played.reduce((a,r) => a + r.p, 0);
+const withM = known.filter(r => r.p > 0).length;
+const ten = played.filter(r => r.l >= 10).length;
+const at = new Date(D.at);
+const img = (r, cls='') => r.img ? `<img src="icons/${Number(r.id)}.webp" alt="" width="40" height="40" loading="lazy">` : `<div class="ph" aria-hidden="true"></div>`;
+
+document.getElementById('sub').textContent = `Riot ID ${D.who}, Server EUW. Stand ${at.toLocaleDateString('de-DE')} um ${at.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr, direkt aus der Riot API.`;
+const stats = [[fmt(D.score),'Mastery-Score'],[fmt(total),'Mastery-Punkte gesamt'],[`${withM} / ${D.total}`,'Champions mit Mastery'],[String(ten),'Champions ab Level 10']];
+document.getElementById('stats').innerHTML = stats.map(([v,l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+const top = played.slice(0,12), max = top[0].p;
+const top4 = played.slice(0,4).reduce((a,r) => a + r.p, 0);
+document.getElementById('lead').textContent = `${top[0].n} führt mit ${fmt(top[0].p)} Punkten. Die vier Lieblinge ${played.slice(0,4).map(r=>r.n).join(', ')} bringen zusammen ${Math.round(top4/total*100)} % aller Punkte.`;
+document.getElementById('bars').innerHTML = top.map(r => {
+  const w = r.p / max * 100;
+  return `<div class="bar">${img(r)}<div class="track" title="${esc(r.n)}"><div class="fill" style="width:${w.toFixed(1)}%"></div><em class="${w < 38 ? 'out' : ''}" style="${w < 38 ? `left:calc(${w.toFixed(1)}% + 8px)` : ''}">${esc(r.n)}</em></div><div class="v">${fmt(r.p)}<small>Level ${r.l}</small></div></div>`;
+}).join('');
+
+const bins = [['Level 30+',r=>r.l>=30],['Level 20–29',r=>r.l>=20&&r.l<30],['Level 10–19',r=>r.l>=10&&r.l<20],['Level 5–9',r=>r.l>=5&&r.l<10],['Level 1–4',r=>r.l>=1&&r.l<5],['Ungespielt',r=>r.img&&r.p===0]];
+const bc = bins.map(([l,f]) => [l, rows.filter(f).length]);
+const bmax = Math.max(...bc.map(b => b[1]));
+document.getElementById('lv').innerHTML = bc.map(([l,n]) => `<div class="lvr"><span>${l}</span><div class="t"><i style="width:${(n/bmax*100).toFixed(1)}%"></i></div><b>${n}</b></div>`).join('');
+const unp = rows.filter(r => r.img && r.p === 0).map(r => r.n);
+const unk = rows.filter(r => !r.img).length;
+document.getElementById('lvnote').textContent = (unp.length ? `Noch nie gespielt: ${unp.join(', ')}. ` : '') + (unk ? `${unk} Einträge mit ${fmt(rows.filter(r=>!r.img).reduce((a,r)=>a+r.p,0))} Punkten haben IDs, die nicht in Riots Champion-Liste stehen (vermutlich Sondermodi); sie sind unten als „Unbekannt“ aufgeführt.` : '');
+
+const roleSel = document.getElementById('role');
+roleSel.innerHTML += Object.entries(RO).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
+let sk = 'rank', sd = 1;
+const relDay = t => { if (!t) return ['nie','']; const d = Math.floor((Date.now() - t) / 864e5); const ds = new Date(t).toLocaleDateString('de-DE'); return [d < 1 ? 'heute' : d === 1 ? 'gestern' : d < 60 ? `vor ${d} Tagen` : ds, ds]; };
+const prog = r => {
+  if (r.l === 0) return '<small>–</small>';
+  if (r.u > 0) { const p = r.s / (r.s + r.u) * 100; return `<div class="t"><i style="width:${p.toFixed(1)}%"></i></div><small>noch ${fmt(r.u)} Punkte</small>`; }
+  return `<div class="t"><i style="width:100%"></i></div><small>Punkte voll, ${r.tk} / ${r.mk} Marken</small>`;
+};
+const val = (r,k) => k === 'r' ? (RO[r.r[0]] || 'zzz') : k === 'n' ? r.n.toLowerCase() : k === 'g' ? r.g.length : r[k];
+const render = () => {
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const ro = roleSel.value, only = document.getElementById('played').checked;
+  const list = rows.filter(r => (!q || r.n.toLowerCase().includes(q)) && (!ro || r.r.includes(ro)) && (!only || r.p > 0))
+    .sort((a,b) => { const x = val(a,sk), y = val(b,sk); return (x < y ? -1 : x > y ? 1 : b.p - a.p) * (x === y ? 1 : sd); });
+  document.querySelectorAll('th[data-k]').forEach(th => th.dataset.k === sk ? th.setAttribute('aria-sort', sd > 0 ? 'ascending' : 'descending') : th.removeAttribute('aria-sort'));
+  document.getElementById('count').textContent = `${list.length} von ${rows.length} angezeigt`;
+  document.getElementById('tb').innerHTML = list.length ? list.map(r => {
+    const [rel, ds] = relDay(r.lp);
+    return `<tr class="${r.p ? '' : 'zero'}"><td class="num">${r.rank < 999 ? r.rank : '–'}</td><td><div class="ch">${img(r)}<div><b>${esc(r.n)}</b><small>${esc(r.t)}</small></div></div></td><td>${esc(r.r.map(x => RO[x] || x).join(', ') || '–')}</td><td class="num"><span class="lvl ${r.l >= 10 ? 'hi' : ''}">${r.l}</span></td><td class="num">${fmt(r.p)}</td><td class="pg">${prog(r)}</td><td>${r.g.length ? r.g.map(g => `<span class="gr">${esc(g)}</span>`).join('') : '<small style="color:var(--dim)">–</small>'}</td><td class="num" title="${esc(ds)}">${esc(rel)}</td></tr>`;
+  }).join('') : `<tr><td colspan="8" class="empty">Kein Champion passt zu dieser Suche.</td></tr>`;
+};
+document.querySelectorAll('th[data-k] button').forEach(b => b.addEventListener('click', () => {
+  const k = b.parentElement.dataset.k;
+  if (k === sk) sd = -sd; else { sk = k; sd = ['n','r','rank'].includes(k) ? 1 : -1; }
+  render();
+}));
+['q','role','played'].forEach(id => document.getElementById(id).addEventListener('input', render));
+render();
+document.getElementById('foot').textContent = `Quelle: Riot Games API (champion-mastery-v4) und Data Dragon ${D.ver}. „Noten“ sind die Spielnoten dieser Saison, die für Mastery-Marken zählen. Ab Level 5 braucht ein Champion zusätzlich Marken, um aufzusteigen. Diese Seite ist eine Momentaufnahme und aktualisiert sich nicht von selbst. Nicht von Riot Games unterstützt.`;
+}
+</script>
+</body>
+</html>
