@@ -1,0 +1,52 @@
+name: Mastery aktualisieren
+
+on:
+  schedule:
+    - cron: "17 5 * * *"   # jeden Tag um 05:17 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mastery-update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Pillow installieren
+        run: pip install pillow
+
+      - name: Riot-Key prüfen
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+        run: |
+          if [ -z "$RIOT_API_KEY" ]; then
+            echo "::error::Kein Riot-Key gefunden. Lege unter Settings > Secrets and variables > Actions das Secret RIOT_API_KEY an."
+            exit 1
+          fi
+
+      - name: Daten laden und Seite bauen
+        env:
+          RIOT_API_KEY: ${{ secrets.RIOT_API_KEY }}
+        run: python update.py "FNC Anifan99#EUW"
+
+      - name: Änderungen committen
+        run: |
+          if git diff --quiet -- docs data.json && [ -z "$(git ls-files --others --exclude-standard docs)" ]; then
+            echo "Keine Änderungen."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs data.json
+          git commit -m "Mastery-Daten aktualisiert"
+          git push

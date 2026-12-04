@@ -3,7 +3,7 @@
 Benutzung:
     RIOT_API_KEY=RGAPI-... python3 update.py "FNC Anifan99#EUW"
 """
-import io, json, os, sys, time, urllib.parse, urllib.request
+import io, json, os, sys, time, urllib.error, urllib.parse, urllib.request
 
 RIOT_ID = sys.argv[1] if len(sys.argv) > 1 else "FNC Anifan99#EUW"
 KEY = os.environ.get("RIOT_API_KEY", "")
@@ -74,4 +74,12 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except urllib.error.HTTPError as e:
+        if e.code in (401, 403):
+            sys.exit(f"Riot-Key ungültig oder abgelaufen (HTTP {e.code}). "
+                     "Erneuere das Secret RIOT_API_KEY bzw. die Umgebungsvariable.")
+        if e.code == 404:
+            sys.exit(f"Nicht gefunden (HTTP 404): Stimmt die Riot ID '{RIOT_ID}'?")
+        sys.exit(f"Fehler von {e.url}: HTTP {e.code}")
