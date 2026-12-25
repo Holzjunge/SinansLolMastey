@@ -48,6 +48,10 @@ def main():
 
     data = {"who": f"{acc['gameName']}#{acc['tagLine']}", "score": score, "ver": ver,
             "at": int(time.time() * 1000), "total": len(ch), "rows": rows}
+    for cos_file in (os.path.join(HERE, "cosmetics.json"), os.path.join(HERE, "pc", "cosmetics.json")):
+        if os.path.exists(cos_file):
+            data["cos"] = json.load(open(cos_file, encoding="utf-8-sig"))
+            break
     js = json.dumps(data, ensure_ascii=False, separators=(",", ":"))
     open(os.path.join(HERE, "data.json"), "w", encoding="utf-8").write(js)
 

@@ -51,6 +51,20 @@ Bis der Personal Key freigegeben ist, kannst du auch den 24-Stunden-Key als Secr
 
 Im Repo auf **Actions → Mastery aktualisieren → Run workflow** klicken. Schlägt ein Lauf mit „Riot-Key ungültig oder abgelaufen“ fehl, erneuere das Secret.
 
+## Account-Wert (Skins und Cosmetics)
+
+Welche Skins ein Account besitzt, verrät die Riot API nicht, nur der LoL-Client am PC. Dafür gibt es das Skript im Ordner `pc/`:
+
+1. Dieses Repository als ZIP herunterladen (**Code → Download ZIP**) und entpacken.
+2. League of Legends am PC starten und einloggen.
+3. `pc/skins-auslesen.bat` doppelklicken. Das Skript liest nur, es kauft oder ändert nichts.
+4. Die neue Datei `pc/cosmetics.json` auf GitHub hochladen: **Add file → Upload files**, ins Hauptverzeichnis, dann **Commit changes**.
+5. Fertig: Nach dem Hochladen baut GitHub die Seite automatisch neu, nach ein bis zwei Minuten steht der Wert oben.
+
+Neue Skins gekauft? Schritte 2 bis 5 wiederholen.
+
+Der Wert ist der **Shop-Kaufwert**, kein Verkaufswert. Wenn der Client echte RP-Preise liefert, werden die benutzt, sonst Richtwerte nach Seltenheit: Standard 975, Epic 1.350, Legendary 1.820, Ultimate 3.250 RP, Chroma 290, Ward 640. Mythic/Prestige (3.000), Exalted (5.000) und Transcendent (25.000 RP) sind grob geschätzt, weil sie nicht direkt für RP kaufbar sind. Emotes und Icons werden nur gezählt. Euro: 575 RP = 4,99 €. Die Richtwerte stehen oben in `pc/skins-auslesen.ps1` und lassen sich dort ändern.
+
 ## Dateien
 
 | Datei | Inhalt |
@@ -60,6 +74,8 @@ Im Repo auf **Actions → Mastery aktualisieren → Run workflow** klicken. Schl
 | `template.html` | Seitenvorlage ohne Daten |
 | `data.json` | Letzte Momentaufnahme der Mastery-Daten |
 | `update.py` | Lädt neue Daten und baut die Seite |
+| `pc/skins-auslesen.bat` / `.ps1` | Liest Skins am PC aus und schätzt den Wert |
+| `cosmetics.json` | Ausgelesene Skins (nach dem Hochladen) |
 | `.github/workflows/update.yml` | Tägliches Auto-Update über GitHub Actions |
 
 Nicht von Riot Games unterstützt. League of Legends und alle Champion-Bilder sind Eigentum von Riot Games.

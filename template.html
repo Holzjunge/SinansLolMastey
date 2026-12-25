@@ -79,6 +79,25 @@ td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 tr.zero td{opacity:.45}
 tbody tr:hover td{background:color-mix(in srgb,var(--panel) 60%,transparent)}
 .empty{padding:24px;color:var(--dim)}
+.stat.val{background:linear-gradient(180deg,color-mix(in srgb,var(--gold) 22%,var(--panel)),var(--panel));border-color:var(--gold)}
+.stat.val b{color:var(--gold)}
+.stat small{display:block;color:var(--dim);font-size:13px}
+.cgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,3vw,40px);align-items:start}
+.crow{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr) auto;gap:10px;align-items:center;padding:7px 0;border-bottom:1px solid var(--line)}
+.crow .t{height:14px;background:var(--bg)}
+.crow .t i{display:block;height:100%;background:linear-gradient(90deg,var(--gold2),var(--gold))}
+.crow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.crow .v small{display:block;color:var(--dim);font-size:13px}
+.crow.sum{border-bottom:0;font-weight:600;color:var(--gold)}
+.tops{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.tops li{display:grid;grid-template-columns:40px minmax(0,1fr) auto;gap:10px;align-items:center}
+.tops img,.tops .ph{width:40px;height:40px;border:1px solid var(--gold2)}
+.tops b{display:block;font-weight:600}
+.tops small{color:var(--dim);font-size:13px}
+.tops .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.howto{background:var(--panel);border:1px solid var(--line);padding:18px;max-width:70ch}
+.howto ol{margin:8px 0 0;padding-left:1.3em}
+@media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
 footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bar{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.bar img,.bar .ph{width:32px;height:32px}.track{height:32px}table{font-size:14px}.count{margin-left:0}}
@@ -102,6 +121,11 @@ footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 <div class="lv" id="lv"></div>
 <p class="note" id="lvnote"></p>
 </div>
+</div></section>
+
+<section class="band" style="padding-top:0" id="sammlung"><div class="wrap">
+<h2>Sammlung und Account-Wert</h2>
+<div id="cos"></div>
 </div></section>
 
 <section class="band" style="padding-top:0"><div class="wrap">
@@ -148,7 +172,33 @@ const img = (r, cls='') => r.img ? `<img src="icons/${Number(r.id)}.webp" alt=""
 
 document.getElementById('sub').textContent = `Riot ID ${D.who}, Server EUW. Stand ${at.toLocaleDateString('de-DE')} um ${at.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr, direkt aus der Riot API.`;
 const stats = [[fmt(D.score),'Mastery-Score'],[fmt(total),'Mastery-Punkte gesamt'],[`${withM} / ${D.total}`,'Champions mit Mastery'],[String(ten),'Champions ab Level 10']];
-document.getElementById('stats').innerHTML = stats.map(([v,l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+const C = D.cos;
+const RAR = {kTranscendent:'Transcendent',kExalted:'Exalted',kUltimate:'Ultimate',kMythic:'Mythic / Prestige',kLegendary:'Legendary',kEpic:'Epic',kRare:'Rare',kNoRarity:'Standard'};
+const eur = rp => Math.round(rp / 1000 * (C ? C.eurPer1000 : 8.68));
+let statHtml = stats.map(([v,l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+statHtml += C
+  ? `<div class="stat val"><b>ca. ${fmt(eur(C.totalRp))} €</b><span>Account-Wert (Shop)</span><small>≈ ${fmt(C.totalRp)} RP, Stand ${esc(new Date(C.at).toLocaleDateString('de-DE'))}</small></div>`
+  : `<div class="stat val"><b>?</b><span>Account-Wert</span><small><a href="#sammlung" style="color:var(--teal)">noch nicht ausgelesen</a></small></div>`;
+document.getElementById('stats').innerHTML = statHtml;
+{
+  const box = document.getElementById('cos');
+  if (!C) {
+    box.innerHTML = `<div class="howto"><p style="margin:0">Welche Skins ein Account besitzt, verrät nur der LoL-Client am PC. So kommt der Wert hierher:</p><ol><li>LoL-Client am PC starten und einloggen.</li><li>Im Repository <code>pc/skins-auslesen.bat</code> doppelklicken.</li><li>Die entstandene <code>cosmetics.json</code> auf GitHub hochladen. Beim nächsten Update erscheint hier der Wert.</li></ol></div>`;
+  } else {
+    const groups = Object.keys(RAR).map(k => { const l = C.skins.filter(s => (RAR[s.rar] ? s.rar : 'kNoRarity') === k); return [RAR[k] + '-Skins', l.length, l.reduce((a,s) => a + s.rp, 0)]; }).filter(g => g[1] > 0);
+    groups.push(['Chromas', C.chromas, C.chromaRp], ['Ward-Skins', C.wards, C.wardRp]);
+    const gmax = Math.max(1, ...groups.map(g => g[2]));
+    const rowsH = groups.map(([l,n,rp]) => `<div class="crow"><span>${esc(l)}<br><small style="color:var(--dim)">${fmt(n)} Stück</small></span><div class="t"><i style="width:${(rp/gmax*100).toFixed(1)}%"></i></div><div class="v">${fmt(rp)} RP<small>ca. ${fmt(eur(rp))} €</small></div></div>`).join('')
+      + `<div class="crow sum"><span>Gesamt</span><span></span><div class="v">${fmt(C.totalRp)} RP<small>ca. ${fmt(eur(C.totalRp))} €</small></div></div>`;
+    const champName = Object.fromEntries(rows.map(r => [r.id, r]));
+    const tops = C.skins.slice().sort((a,b) => b.rp - a.rp).slice(0,10).map(s => { const c = champName[s.champ]; const im = c && c.img ? `<img src="icons/${Number(s.champ)}.webp" alt="" width="40" height="40" loading="lazy">` : '<div class="ph"></div>'; return `<li>${im}<div><b>${esc(s.name)}</b><small>${esc(RAR[s.rar] || 'Standard')}${s.legacy ? ', Legacy' : ''}${s.src === 'shop' ? '' : ', Richtwert'}</small></div><div class="v">${fmt(s.rp)} RP</div></li>`; }).join('');
+    const extra = `Außerdem ${fmt(C.emotes)} Emotes und ${fmt(C.icons)} Beschwörer-Icons (nicht eingerechnet, die meisten gibt es gratis).`;
+    const miss = C.missing && C.missing.length ? ` Nicht ausgelesen: ${esc(C.missing.join(', '))}.` : '';
+    box.innerHTML = `<p class="lead">${fmt(C.skins.length)} Skins und ${fmt(C.chromas)} Chromas hätten im Shop etwa <b>${fmt(C.totalRp)} RP</b> gekostet, also rund <b>${fmt(eur(C.totalRp))} €</b>.</p>
+<div class="cgrid"><div>${rowsH}</div><div class="panel"><h2 style="font-size:20px">Die 10 wertvollsten Skins</h2><ol class="tops">${tops}</ol></div></div>
+<p class="note">${extra}${miss} Wert = Shop-Kaufwert, kein Verkaufswert: Accounts zu verkaufen ist bei Riot verboten. Wo der Client keinen Preis liefert, gelten Richtwerte nach Seltenheit (Standard ${fmt(C.rates.kNoRarity)}, Epic ${fmt(C.rates.kEpic)}, Legendary ${fmt(C.rates.kLegendary)}, Ultimate ${fmt(C.rates.kUltimate)} RP; Mythic, Exalted und Transcendent sind grob geschätzt, weil sie nicht direkt für RP kaufbar sind). Euro nach dem 575-RP-Paket (4,99 €). Ausgelesen am ${esc(new Date(C.at).toLocaleDateString('de-DE'))}.</p>`;
+  }
+}
 
 const top = played.slice(0,12), max = top[0].p;
 const top4 = played.slice(0,4).reduce((a,r) => a + r.p, 0);

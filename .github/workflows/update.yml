@@ -4,6 +4,10 @@ on:
   schedule:
     - cron: "17 5 * * *"   # jeden Tag um 05:17 UTC
   workflow_dispatch:
+  push:
+    paths:
+      - cosmetics.json
+      - pc/cosmetics.json
 
 permissions:
   contents: write
