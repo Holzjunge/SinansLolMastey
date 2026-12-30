@@ -92,9 +92,12 @@ $auth = "Basic " + [Convert]::ToBase64String([Text.Encoding]::ASCII.GetBytes("ri
 $base = "https://127.0.0.1:$Port"
 
 function Lcu($path) {
-    $p = @{ Uri = "$base$path"; Headers = @{ Authorization = $auth }; Method = "Get" }
+    # Antwort selbst als UTF-8 lesen: Windows PowerShell 5.1 nimmt sonst Latin-1 (kaputte Umlaute).
+    $p = @{ Uri = "$base$path"; Headers = @{ Authorization = $auth }; Method = "Get"; UseBasicParsing = $true }
     if ($isCore) { $p.SkipCertificateCheck = $true }
-    return Invoke-RestMethod @p
+    $r = Invoke-WebRequest @p
+    $text = [Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray())
+    return ($text | ConvertFrom-Json)
 }
 function Web($url) {
     $p = @{ Uri = $url; Method = "Get"; UseBasicParsing = $true }
