@@ -98,6 +98,37 @@ tbody tr:hover td{background:color-mix(in srgb,var(--panel) 60%,transparent)}
 .howto{background:var(--panel);border:1px solid var(--line);padding:18px;max-width:70ch}
 .howto ol{margin:8px 0 0;padding-left:1.3em}
 @media(max-width:900px){.cgrid{grid-template-columns:minmax(0,1fr)}}
+h3{font:600 19px/1.25 Barlow,system-ui,sans-serif;color:var(--ink);margin:0 0 4px}
+.sg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,3vw,44px) clamp(20px,3vw,40px);align-items:start;margin-top:28px}
+.sg3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:32px}
+.hint{color:var(--dim);font-size:14px;margin:0 0 12px}
+.sr{display:grid;grid-template-columns:var(--c,9.5em) minmax(0,1fr) 5.2em;gap:10px;align-items:center;padding:5px 6px;margin:0 -6px;min-height:34px}
+.sr.pic{--c:9.5em;min-height:42px}
+.sr .nm{display:flex;gap:8px;align-items:center;line-height:1.2}
+.sr img{width:32px;height:32px;border:1px solid var(--gold2);flex:none}
+.sr .t{height:14px;border-radius:0 4px 4px 0}
+.sr .t.of{background:color-mix(in srgb,var(--teal) 18%,var(--bg))}
+.sr .t i{display:block;height:100%;background:var(--teal);border-radius:0 4px 4px 0}
+.sr .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+.sr .v small{font-weight:400;color:var(--dim);font-size:14px}
+.sr[data-tip]:hover,.sr[data-tip]:focus-visible{background:var(--panel)}
+.sr[data-tip]:hover .t i{filter:brightness(1.15)}
+.pl{list-style:none;margin:0;padding:0}
+.pl li{display:grid;grid-template-columns:36px minmax(0,1fr) auto;gap:10px;align-items:center;padding:6px 0;border-top:1px solid var(--line)}
+.pl img{width:36px;height:36px;border:1px solid var(--gold2);display:block}
+.pl b{display:block;font-weight:600;line-height:1.25}
+.pl small{color:var(--dim);font-size:13px}
+.pl .v{font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+#tip{position:fixed;z-index:9;pointer-events:none;background:#13213a;border:1px solid var(--gold2);padding:8px 12px;font-size:14px;max-width:260px;display:none}
+#tip b{display:block;font-size:16px}#tip span{color:var(--dim)}
+details.all{margin-top:32px;border:1px solid var(--line);background:var(--panel)}
+details.all summary{cursor:pointer;padding:14px 18px;min-height:48px;color:var(--gold);font-weight:600}
+details.all .in{padding:0 18px 18px}
+details.all .scroll{max-height:520px;overflow:auto}
+details.all table{min-width:480px}
+details.all th{position:sticky;top:0}
+@media(max-width:900px){.sg,.sg3{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.sr,.sr.pic{--c:8.2em;grid-template-columns:var(--c) minmax(0,1fr) 4.6em}}
 footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 @media(max-width:900px){.grid{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.bar{grid-template-columns:32px minmax(0,1fr) auto;gap:8px}.bar img,.bar .ph{width:32px;height:32px}.track{height:32px}table{font-size:14px}.count{margin-left:0}}
@@ -128,6 +159,28 @@ footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 <div id="cos"></div>
 </div></section>
 
+<section class="band" style="padding-top:0" id="skins" hidden><div class="wrap">
+<h2>Skin-Statistik</h2>
+<p class="lead" id="slead"></p>
+<div class="stats" id="skpi" style="margin-top:0"></div>
+<div class="sg">
+<div><h3>Champions mit den meisten Skins</h3><p class="hint" id="h-champ"></p><div id="s-champ"></div></div>
+<div><h3>Skins nach Seltenheit</h3><p class="hint" id="h-rar"></p><div id="s-rar"></div>
+<h3 style="margin-top:28px">Skins nach Champion-Klasse</h3><p class="hint">Gezählt wird die Hauptrolle des Champions.</p><div id="s-role"></div></div>
+<div><h3>Beliebteste Skin-Themen</h3><p class="hint" id="h-line"></p><div id="s-line"></div></div>
+<div><h3>Wie viele Skins pro Champion?</h3><p class="hint" id="h-dist"></p><div id="s-dist"></div><p class="note" id="s-none"></p></div>
+</div>
+<div class="sg3">
+<div><h3>Fast komplett</h3><p class="hint">Größter Anteil aller Skins des Champions.</p><ul class="pl" id="l-full"></ul></div>
+<div><h3>Viel gespielt, wenig Skins</h3><p class="hint">Aus den 30 meistgespielten Champions.</p><ul class="pl" id="l-few"></ul></div>
+<div><h3>Viele Skins, kaum gespielt</h3><p class="hint">Mindestens 5 Skins, wenigste Mastery-Punkte.</p><ul class="pl" id="l-dust"></ul></div>
+</div>
+<details class="all"><summary id="allsum"></summary><div class="in">
+<div class="ctl"><input id="sq" type="search" placeholder="Skin oder Champion suchen …" aria-label="Skin oder Champion suchen"><select id="srar" aria-label="Seltenheit filtern"><option value="">Alle Seltenheiten</option></select><span class="count" id="scount"></span></div>
+<div class="scroll" tabindex="0" aria-label="Liste aller Skins"><table><thead><tr><th>Champion</th><th>Skin</th><th>Seltenheit</th><th class="num">RP</th></tr></thead><tbody id="stb"></tbody></table></div>
+</div></details>
+</div></section>
+
 <section class="band" style="padding-top:0"><div class="wrap">
 <h2>Alle Champions</h2>
 <div class="ctl">
@@ -143,6 +196,7 @@ footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 <th data-k="r"><button>Rolle</button></th>
 <th class="num" data-k="l"><button>Level</button></th>
 <th class="num" data-k="p"><button>Punkte</button></th>
+<th class="num" data-k="sk" id="thsk"><button>Skins</button></th>
 <th data-k="prog"><button>Zum nächsten Level</button></th>
 <th data-k="g"><button>Noten</button></th>
 <th class="num" data-k="lp"><button>Zuletzt gespielt</button></th>
@@ -152,6 +206,7 @@ footer{color:var(--dim);font-size:14px;border-top:1px solid var(--line)}
 </div></section>
 
 <footer class="band"><div class="wrap" id="foot"></div></footer>
+<div id="tip" role="status"></div>
 
 <script>
 {
@@ -168,7 +223,7 @@ const total = played.reduce((a,r) => a + r.p, 0);
 const withM = known.filter(r => r.p > 0).length;
 const ten = played.filter(r => r.l >= 10).length;
 const at = new Date(D.at);
-const img = (r, cls='') => r.img ? `<img src="icons/${Number(r.id)}.webp" alt="" width="40" height="40" loading="lazy">` : `<div class="ph" aria-hidden="true"></div>`;
+const img = (r, cls='') => r.img || r.ic ? `<img src="icons/${Number(r.ic || r.id)}.webp" alt="" width="40" height="40" loading="lazy">` : `<div class="ph" aria-hidden="true"></div>`;
 
 document.getElementById('sub').textContent = `Riot ID ${D.who}, Server EUW. Stand ${at.toLocaleDateString('de-DE')} um ${at.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'})} Uhr, direkt aus der Riot API.`;
 const stats = [[fmt(D.score),'Mastery-Score'],[fmt(total),'Mastery-Punkte gesamt'],[`${withM} / ${D.total}`,'Champions mit Mastery'],[String(ten),'Champions ab Level 10']];
@@ -214,8 +269,82 @@ const bmax = Math.max(...bc.map(b => b[1]));
 document.getElementById('lv').innerHTML = bc.map(([l,n]) => `<div class="lvr"><span>${l}</span><div class="t"><i style="width:${(n/bmax*100).toFixed(1)}%"></i></div><b>${n}</b></div>`).join('');
 const unp = rows.filter(r => r.img && r.p === 0).map(r => r.n);
 const unk = rows.filter(r => !r.img).length;
-document.getElementById('lvnote').textContent = (unp.length ? `Noch nie gespielt: ${unp.join(', ')}. ` : '') + (unk ? `${unk} Einträge mit ${fmt(rows.filter(r=>!r.img).reduce((a,r)=>a+r.p,0))} Punkten haben IDs, die nicht in Riots Champion-Liste stehen (vermutlich Sondermodi); sie sind unten als „Unbekannt“ aufgeführt.` : '');
+document.getElementById('lvnote').textContent = (unp.length ? `Noch nie gespielt: ${unp.join(', ')}. ` : '') + (unk ? `${unk} Einträge mit ${fmt(rows.filter(r=>!r.img).reduce((a,r)=>a+r.p,0))} Punkten gehören zu klassischen Champion-Versionen, die der Client getrennt führt; sie stehen unten mit dem Zusatz „Klassisch“.` : '');
 
+if (!C) document.getElementById('thsk').remove();
+else {
+  const $ = id => document.getElementById(id), cat = C.cat || null;
+  const S = C.skins, n = S.length, by = {}, rpBy = {};
+  S.forEach(s => { by[s.champ] = (by[s.champ] || 0) + 1; rpBy[s.champ] = (rpBy[s.champ] || 0) + s.rp; });
+  rows.forEach(r => { r.sk = by[r.id] || 0; r.all = cat && r.img ? cat.champ[r.id] || 0 : 0; });
+  const pct = (a,b) => Math.round(a / b * 100);
+  const cnt = k => k === 1 ? '1 Skin' : `${fmt(k)} Skins`;
+  // Eine Zeile: Name, Balken (mit "of" = Anteil an allen), Zahl; Details im Tooltip
+  const row = ({name, ic, val, max, of, end, tip}) => `<div class="sr${ic ? ' pic' : ''}" tabindex="0" data-tip="${esc(tip[0])}" data-sub="${esc(tip[1])}"><span class="nm">${ic ? img(ic) : ''}<span>${esc(name)}</span></span><div class="t${of ? ' of' : ''}" style="width:${of ? (of / max * 100).toFixed(1) : 100}%"><i style="width:${(val / (of || max) * 100).toFixed(1)}%"></i></div><span class="v">${end}</span></div>`;
+  const ofEnd = (a,b) => `${fmt(a)}${b ? `<small> / ${fmt(b)}</small>` : ''}`;
+  const have = known.filter(r => r.sk), none = known.filter(r => !r.sk).sort((a,b) => b.p - a.p);
+  const most = have.slice().sort((a,b) => b.sk - a.sk || rpBy[b.id] - rpBy[a.id]);
+  const T = most[0];
+  $('slead').textContent = `${T.n} ist mit ${T.sk} Skins klar der Liebling, danach kommt ${most[1].n} mit ${most[1].sk}.` + (cat ? ` Insgesamt besitzt Sinan ${pct(n, cat.total)} % aller Skins im Spiel.` : '');
+  const leg = S.filter(s => s.legacy).length;
+  $('skpi').innerHTML = [[fmt(n), cat ? `Skins von ${fmt(cat.total)} im Spiel` : 'Skins'], [`${have.length} / ${known.length}`, 'Champions mit mindestens einem Skin'], [(n / known.length).toLocaleString('de-DE',{maximumFractionDigits:1}), 'Skins pro Champion im Schnitt'], [fmt(leg), `Legacy-Skins (${pct(leg, n)} %)`]].map(([v,l]) => `<div class="stat"><b>${esc(v)}</b><span>${esc(l)}</span></div>`).join('');
+
+  const t10 = most.slice(0,14), m10 = Math.max(...t10.map(r => r.all || r.sk));
+  $('h-champ').textContent = cat ? 'Heller Balken: im Besitz. Dunkler Rest: gibt es noch.' : 'Anzahl der Skins im Besitz.';
+  $('h-rar').textContent = cat ? 'Im Besitz von allen, die es in dieser Seltenheit gibt.' : 'Anzahl der Skins im Besitz.';
+  $('s-champ').innerHTML = t10.map(r => row({name:r.n, ic:r, val:r.sk, max:m10, of:r.all, end:ofEnd(r.sk, r.all), tip:[cnt(r.sk), `${r.n}: ${r.all ? pct(r.sk, r.all) + ' % aller Skins, ' : ''}Shop-Wert ${fmt(rpBy[r.id])} RP`]})).join('');
+
+  const rk = Object.keys(RAR).map(k => [k, S.filter(s => s.rar === k).length, cat ? cat.rar[k] || 0 : 0]).filter(x => x[1] || x[2]);
+  const mr = Math.max(...rk.map(x => x[2] || x[1]));
+  $('s-rar').innerHTML = rk.map(([k,a,b]) => row({name:RAR[k], val:a, max:mr, of:b, end:ofEnd(a,b), tip:[cnt(a), `${RAR[k]}: ${b ? pct(a,b) + ' % von allen, ' : ''}${pct(a,n)} % der Sammlung`]})).join('');
+
+  const ro = Object.keys(RO).map(k => { const l = known.filter(r => r.r[0] === k); return [RO[k], l.reduce((a,r) => a + r.sk, 0), l.length]; }).sort((a,b) => b[1] - a[1]);
+  $('s-role').innerHTML = ro.map(([l,a,c]) => row({name:l, val:a, max:ro[0][1], end:fmt(a), tip:[cnt(a), `${l}: ${c} Champions, im Schnitt ${(a/c).toLocaleString('de-DE',{maximumFractionDigits:1})} Skins`]})).join('');
+
+  if (cat && cat.lines.length) {
+    const L = cat.lines.slice(0,10), ml = Math.max(...L.map(x => x[2]));
+    $('h-line').textContent = 'Skin-Reihen, aus denen er am meisten besitzt.';
+    $('s-line').innerHTML = L.map(([l,a,b]) => row({name:l, val:a, max:ml, of:b, end:ofEnd(a,b), tip:[cnt(a), `${l}: ${pct(a,b)} % der Reihe`]})).join('');
+  } else $('s-line').parentElement.remove();
+
+  const ds = [['Keiner',0,0],['1',1,1],['2',2,2],['3',3,3],['4',4,4],['5',5,5],['6 bis 9',6,9],['10 und mehr',10,999]].map(([l,a,b]) => [l, known.filter(r => r.sk >= a && r.sk <= b)]);
+  const md = Math.max(...ds.map(x => x[1].length));
+  $('h-dist').textContent = 'Anzahl der Champions je Skin-Menge.';
+  $('s-dist').innerHTML = ds.map(([l,x]) => row({name:l === '1' ? '1 Skin' : /^\d/.test(l) ? l + ' Skins' : l, val:x.length, max:md, end:fmt(x.length), tip:[x.length === 1 ? '1 Champion' : `${x.length} Champions`, x.length ? x.slice(0,6).map(r => r.n).join(', ') + (x.length > 6 ? ' …' : '') : 'keine']})).join('');
+  $('s-none').textContent = none.length ? `Noch ganz ohne Skin: ${none.map(r => r.n).join(', ')}.` : '';
+
+  const li = (r, sub, v) => `<li>${img(r)}<div><b>${esc(r.n)}</b><small>${esc(sub)}</small></div><span class="v">${esc(v)}</span></li>`;
+  const full = have.filter(r => r.all && r.sk >= 3).sort((a,b) => b.sk / b.all - a.sk / a.all || b.sk - a.sk).slice(0,5);
+  if (full.length) $('l-full').innerHTML = full.map(r => li(r, `${r.sk} von ${r.all} Skins`, `${pct(r.sk, r.all)} %`)).join(''); else $('l-full').parentElement.remove();
+  $('l-few').innerHTML = known.filter(r => r.p > 0).sort((a,b) => b.p - a.p).slice(0,30).sort((a,b) => a.sk - b.sk || b.p - a.p).slice(0,5).map(r => li(r, `${fmt(r.p)} Punkte`, cnt(r.sk))).join('');
+  $('l-dust').innerHTML = have.filter(r => r.sk >= 5).sort((a,b) => a.p - b.p).slice(0,5).map(r => li(r, `${fmt(r.p)} Punkte`, cnt(r.sk))).join('');
+
+  const cn = Object.fromEntries(known.map(r => [r.id, r.n]));
+  const list = S.map(s => ({...s, cn: cn[s.champ] || ''})).sort((a,b) => a.cn.localeCompare(b.cn,'de') || b.rp - a.rp);
+  $('allsum').textContent = `Alle ${fmt(n)} Skins als Liste`;
+  $('srar').innerHTML += rk.filter(x => x[1]).map(([k]) => `<option value="${k}">${RAR[k]}</option>`).join('');
+  const show = () => {
+    const q = $('sq').value.trim().toLowerCase(), f = $('srar').value;
+    const l = list.filter(s => (!f || s.rar === f) && (!q || (s.name + ' ' + s.cn).toLowerCase().includes(q)));
+    $('scount').textContent = `${fmt(l.length)} von ${fmt(n)}`;
+    $('stb').innerHTML = l.map(s => `<tr><td>${esc(s.cn)}</td><td>${esc(s.name)}</td><td>${esc(RAR[s.rar] || 'Standard')}${s.legacy ? ', Legacy' : ''}</td><td class="num">${s.src === 'shop' ? '' : 'ca. '}${fmt(s.rp)}</td></tr>`).join('') || '<tr><td colspan="4" class="empty">Kein Skin passt zu dieser Suche.</td></tr>';
+  };
+  $('sq').addEventListener('input', show); $('srar').addEventListener('input', show); show();
+
+  const tip = $('tip');
+  const put = (el, x, y) => {
+    tip.replaceChildren(); const b = document.createElement('b'), s = document.createElement('span');
+    b.textContent = el.dataset.tip; s.textContent = el.dataset.sub; tip.append(b, s); tip.style.display = 'block';
+    tip.style.left = Math.max(8, Math.min(x + 14, innerWidth - tip.offsetWidth - 8)) + 'px';
+    tip.style.top = (y + 18 + tip.offsetHeight > innerHeight ? y - tip.offsetHeight - 10 : y + 18) + 'px';
+  };
+  const hide = () => tip.style.display = 'none', sec = $('skins');
+  sec.addEventListener('pointermove', e => { const el = e.target.closest('.sr'); el ? put(el, e.clientX, e.clientY) : hide(); });
+  sec.addEventListener('pointerleave', hide);
+  sec.addEventListener('focusin', e => { const el = e.target.closest('.sr'); if (el && el.matches(':focus-visible')) { const r = el.getBoundingClientRect(); put(el, r.left + 90, r.bottom - 14); } });
+  sec.addEventListener('focusout', hide); addEventListener('scroll', hide, {passive:true});
+  sec.hidden = false;
+}
 const roleSel = document.getElementById('role');
 roleSel.innerHTML += Object.entries(RO).map(([k,v]) => `<option value="${k}">${v}</option>`).join('');
 let sk = 'rank', sd = 1;
@@ -235,8 +364,8 @@ const render = () => {
   document.getElementById('count').textContent = `${list.length} von ${rows.length} angezeigt`;
   document.getElementById('tb').innerHTML = list.length ? list.map(r => {
     const [rel, ds] = relDay(r.lp);
-    return `<tr class="${r.p ? '' : 'zero'}"><td class="num">${r.rank < 999 ? r.rank : '–'}</td><td><div class="ch">${img(r)}<div><b>${esc(r.n)}</b><small>${esc(r.t)}</small></div></div></td><td>${esc(r.r.map(x => RO[x] || x).join(', ') || '–')}</td><td class="num"><span class="lvl ${r.l >= 10 ? 'hi' : ''}">${r.l}</span></td><td class="num">${fmt(r.p)}</td><td class="pg">${prog(r)}</td><td>${r.g.length ? r.g.map(g => `<span class="gr">${esc(g)}</span>`).join('') : '<small style="color:var(--dim)">–</small>'}</td><td class="num" title="${esc(ds)}">${esc(rel)}</td></tr>`;
-  }).join('') : `<tr><td colspan="8" class="empty">Kein Champion passt zu dieser Suche.</td></tr>`;
+    return `<tr class="${r.p ? '' : 'zero'}"><td class="num">${r.rank < 999 ? r.rank : '–'}</td><td><div class="ch">${img(r)}<div><b>${esc(r.n)}</b><small>${esc(r.t)}</small></div></div></td><td>${esc(r.r.map(x => RO[x] || x).join(', ') || '–')}</td><td class="num"><span class="lvl ${r.l >= 10 ? 'hi' : ''}">${r.l}</span></td><td class="num">${fmt(r.p)}</td>${C ? `<td class="num">${r.sk}${r.all ? `<small style="color:var(--dim)"> / ${r.all}</small>` : ''}</td>` : ''}<td class="pg">${prog(r)}</td><td>${r.g.length ? r.g.map(g => `<span class="gr">${esc(g)}</span>`).join('') : '<small style="color:var(--dim)">–</small>'}</td><td class="num" title="${esc(ds)}">${esc(rel)}</td></tr>`;
+  }).join('') : `<tr><td colspan="9" class="empty">Kein Champion passt zu dieser Suche.</td></tr>`;
 };
 document.querySelectorAll('th[data-k] button').forEach(b => b.addEventListener('click', () => {
   const k = b.parentElement.dataset.k;

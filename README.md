@@ -63,6 +63,12 @@ Welche Skins ein Account besitzt, verrät die Riot API nicht, nur der LoL-Client
 
 Neue Skins gekauft? Schritte 2 bis 5 wiederholen.
 
+Aus denselben Daten entsteht die **Skin-Statistik** (Champions mit den meisten Skins, Seltenheit, Champion-Klasse, Themen, Liste aller Skins). Wie viele Skins es insgesamt gibt, kommt von CommunityDragon.
+
+Der Client führt viele Champions zusätzlich als „klassische“ Version (ID ab 60000) mit gespiegelten Skins. Diese zählen nicht mit, sonst wären sie doppelt.
+
+Nur die Seite neu bauen, ohne Riot-Key: `python3 update.py --nur-seite`
+
 Der Wert ist der **Shop-Kaufwert**, kein Verkaufswert. Wenn der Client echte RP-Preise liefert, werden die benutzt, sonst Richtwerte nach Seltenheit: Standard 975, Epic 1.350, Legendary 1.820, Ultimate 3.250 RP, Chroma 290, Ward 640. Mythic/Prestige (3.000), Exalted (5.000) und Transcendent (25.000 RP) sind grob geschätzt, weil sie nicht direkt für RP kaufbar sind. Emotes und Icons werden nur gezählt. Euro: 575 RP = 4,99 €. Die Richtwerte stehen oben in `pc/skins-auslesen.ps1` und lassen sich dort ändern.
 
 ## Dateien

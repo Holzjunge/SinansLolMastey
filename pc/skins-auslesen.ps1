@@ -150,6 +150,8 @@ try {
     Fail "Die Champion- und Skin-Liste konnte nicht gelesen werden ($($_.Exception.Message))."
 }
 foreach ($ch in @($champs)) {
+    # "Klassische" Champion-Versionen (ID ab 60000) spiegeln normale Skins: nicht doppelt zählen.
+    if ([int]$ch.id -ge 60000) { continue }
     foreach ($s in @($ch.skins)) {
         if ($s.isBase) { continue }
         if ($s.ownership -and $s.ownership.owned) {
